@@ -221,7 +221,11 @@ def get_oracle_text(locstrings, abilities, ability_ids):
     if ability_info["BaseId"] == SAGA_CHAPTER_ID:
       has_chapters = True
       chapter_number = ability_info["BaseIdNumeral"]
-      line = get_string(locstrings, int(ability_loc_id)).replace(" \n", "\n")
+      line = get_string(locstrings, int(ability_loc_id))
+      # Remove trailing spaces
+      line = line.replace(" \n", "\n")
+      # Fix internal loyalty costs (Enter the Eternities)
+      line = line.replace("[-", "[−")
 
       last_chapter = get_chapter_prefix(chapter_number)
       if chapter_number == 1:

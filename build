@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+mkdir -p cache
+
 ./download_scryfall_oraclecards.py
   # outputs: oracle-cards.jsonl
 ./scryfall_simplify.py \
@@ -17,6 +19,9 @@
   ./arena_digital_names.json \
   ./scryfall_all.json \
   > data/arena_digital.json
+
+sqlite3 ./card_database.sqlite3 \
+  < dump_it.sql
 
 ./list_abilities_of_enter_the_eternities.py \
   ./card_database.sqlite3 \

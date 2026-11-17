@@ -3,4 +3,5 @@ cache
 oracle-cards.jsonl
 scryfall_all.json
 card_database.sqlite3
+card_database.sql
 arena_digital_names.json

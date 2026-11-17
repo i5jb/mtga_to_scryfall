@@ -553,6 +553,7 @@ def fix_mana_cost(s):
     'o8oGoGoG': '{8}{G}{G}{G}',
     'o8oR': '{8}{R}',
     'o8oRoR': '{8}{R}{R}',
+    'o8oU': '{8}{U}',
     'o8oUoB': '{8}{U}{B}',
     'o8oUoU': '{8}{U}{U}',
     'o8oUoUoU': '{8}{U}{U}{U}',
