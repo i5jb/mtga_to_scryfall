@@ -37,7 +37,7 @@ for card in oracle_cards:
 
   if (card["name"] == "Fast // Furious") and (card["set"] == "unk"): continue
   if (card["name"] == "Joven and Chandler") and (card["set"] == "unk"): continue
-  if (card["name"] == "No Way Out") and (card["set"] == "punk"): continue
+  if (card["name"] == "No Way Out") and (card["set"] == "ounk"): continue
   if (card["name"] == "Pick Your Poison") and (card["set"] == "cmb2"): continue
   if (card["name"] == "Red Herring") and (card["set"] == "cmb2"): continue
   if (card["name"] == "Unquenchable Fury") and (card["set"] == "tbth"): continue
@@ -80,7 +80,7 @@ for card in oracle_cards:
       simplified_card["card_faces"].append(card_face)
 
   if name in simplified_cards:
-    print(f"Duplicate name? -- {name}")
+    print(f"Duplicate name? -- {name}", file=sys.stderr)
   simplified_cards[name] = simplified_card
 
 sorted_by_name = {}

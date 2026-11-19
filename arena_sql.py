@@ -224,8 +224,6 @@ def get_oracle_text(locstrings, abilities, ability_ids):
       line = get_string(locstrings, int(ability_loc_id))
       # Remove trailing spaces
       line = line.replace(" \n", "\n")
-      # Fix internal loyalty costs (Enter the Eternities)
-      line = line.replace("[-", "[−")
 
       last_chapter = get_chapter_prefix(chapter_number)
       if chapter_number == 1:
@@ -246,7 +244,11 @@ def get_oracle_text(locstrings, abilities, ability_ids):
     loyalty_cost = ability_info["LoyaltyCost"]
     if loyalty_cost != None: loyalty_cost = loyalty_cost.replace("-", "−")
 
-    line = get_string(locstrings, int(ability_loc_id)).replace(" \n", "\n")
+    line = get_string(locstrings, int(ability_loc_id))
+    # Remove trailing spaces
+    line = line.replace(" \n", "\n")
+    # Fix internal loyalty costs (Enter the Eternities)
+    line = line.replace("[-", "[−")
 
     # The CLASSLEVEL line doesn't tell us antyhing elseful, and
     #  we want to skip over it entirely. This needs to be done before
