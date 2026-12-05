@@ -186,9 +186,89 @@ from arena_fix_strings import fix_mana_cost
 def get_chapter_prefix(chapter_number):
   return ["I", "II", "III", "IV", "V", "VI"][chapter_number - 1]
 
+add_reminder_text_cards = [
+  "Antique Collector",
+  "Artillery Enthusiast",
+  "Bounty of the Deep",
+  "Brokers' Safeguard",
+  "Diviner of Fates",
+  "Effluence Devourer",
+  "Euru, Acorn Scrounger",
+  "Faceless Agent",
+  "Forgeborn Phoenix",
+  "Foundry Beetle",
+  "Genasi Rabble-Rouser",
+  "Giant Fire Beetles",
+  "Inchblade Companion",
+  "Jukai Liberator",
+  "Lizardfolk Librarians",
+  "Lupine Harbingers",
+  "Manor Guardian",
+  "Moradin's Disciples",
+  "Rahilda, Wanted Cutthroat",
+  "Rahilda, Feral Outlaw",
+  "Ranger Squadron",
+  "Riveteers Provocateur",
+  "Semblance Scanner",
+  "Shattering Finale",
+  "Soldiers of the Watch",
+  "Spara's Bodyguard",
+  "Spelldrain Assassin",
+  "Sworn to the Legion",
+  "Tiefling Outcasts",
+  "Tsagan, Raider Warlord",
+  "Warriors of Tiamat",
+]
+
+def add_reminder_text(line):
+  if line == "Nightbound":
+    return line + " (If a player casts at least two spells during their own turn, it becomes day next turn.)"
+  if line == "Daybound":
+    return line + " (If a player casts no spells during their own turn, it becomes night next turn.)"
+  if line == "Start your engines!":
+    return line + " (If you have no speed, it starts at 1. It increases once on each of your turns when an opponent loses life. Max speed is 4.)"
+  if line == "Casualty 1":
+    return line + " (As you cast this spell, you may sacrifice a creature with power 1 or greater. When you do, copy this spell and you may choose a new target for the copy.)"
+  if line == "Reconfigure {1}":
+    return line + " ({1}: Attach to target creature you control; or unattach from a creature. Reconfigure only as a sorcery. While attached, this isn't a creature.)"
+  if line == "Reconfigure {2}":
+    return line + " ({2}: Attach to target creature you control; or unattach from a creature. Reconfigure only as a sorcery. While attached, this isn't a creature.)"
+  if line == "Reconfigure {R}":
+    return line + " ({R}: Attach to target creature you control; or unattach from a creature. Reconfigure only as a sorcery. While attached, this isn't a creature.)"
+  if line == "Foretell {4}{G}{G}":
+    return line + " (During your turn, you may pay {2} and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)"
+  if line == "Ninjutsu {1}{G}":
+    return line + " ({1}{G}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)"
+  if (line == "Blitz {B}{R}{G}") or (line == "Blitz {B}{R}"):
+    return line + " (If you cast this spell for its blitz cost, it gains haste and \"When this creature dies, draw a card.\" Sacrifice it at the beginning of the next end step.)"
+  if "Modified creatures" in line:
+    return line + " (Equipment, Auras you control, and counters are modifications.)"
+  if " it connives" in line:
+    return line + " (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)"
+  if " forage" in line:
+    return line + " (To forage, exile three cards from your graveyard or sacrifice a Food.)"
+  if " investigate" in line:
+    return line + " (Create a colorless Clue artifact token with \"{2}, Sacrifice this artifact: Draw a card.\")"
+  if " casualty 2" in line:
+    return line + " (As you cast this spell, you may sacrifice a creature with power 2 or greater. When you do, copy this spell and you may choose a new target for the copy.)"
+  if " with an additional shield counter on it" in line:
+    return line + " (If it would be dealt damage or destroyed, remove a shield counter from it instead.)"
+  if line == "Double team":
+    return line + " (When this creature attacks, conjure a duplicate into your hand, then both of them perpetually lose double team.)"
+  if (" seek a card with mana value " in line) or \
+     (" seek two nonland cards" in line) or \
+     (" seeks a nonland card" in line) or \
+     (" seek a creature card of" in line):
+    return line + " (To seek a card, put one at random from your library into your hand.)"
+  if ("nontoken creatures you control perpetually gain double team" in line):
+    return line + " (When a creature with double team attacks, conjure a duplicate into your hand, then both of them perpetually lose double team.)"
+
+  return line
+
+
 SAGA_CHAPTER_ID = 166
 station_re = re.compile(r"STATIONLEVEL \[(\d*\+)] \[((\d*)\/(\d*))?] \[.*]")
-def get_oracle_text(locstrings, abilities, ability_ids):
+def get_oracle_text(name, locstrings, abilities, ability_ids):
   result = ""
 
   has_chapters = False
@@ -250,6 +330,18 @@ def get_oracle_text(locstrings, abilities, ability_ids):
     # Fix internal loyalty costs (Enter the Eternities)
     line = line.replace("[-", "[−")
 
+    # Gatherer has *some* alchemy cards on it. Those cards have added
+    #  reminder text that isn't on the actual digital cards (none of the
+    #  digital cards do).
+    # Scryfall copied over that reminder text on those cards, so we will
+    #  do the same.
+    # This approach is a little brute force, with specific cards and
+    #  specific pattern matching.
+    # If Wizards was consitant, there'd be ~90+ more cards with reminder
+    #  text.
+    if name in add_reminder_text_cards:
+      line = add_reminder_text(line)
+
     # The CLASSLEVEL line doesn't tell us antyhing elseful, and
     #  we want to skip over it entirely. This needs to be done before
     #  accidentally putting in a newline.
@@ -308,7 +400,7 @@ def get_face_info(locstrings, abilities, card):
   if card["IndicatorColors"] != '':
     face["color_indicator"] = get_color_indicator(card["IndicatorColors"])
   if card["AbilityIds"] != '':
-    face["oracle_text"] = get_oracle_text(locstrings, abilities, card["AbilityIds"])
+    face["oracle_text"] = get_oracle_text(face["name"], locstrings, abilities, card["AbilityIds"])
   else:
     face["oracle_text"] = ""
   if (card["Power"] != '') and (card["Toughness"] != ''):
